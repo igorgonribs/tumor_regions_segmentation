@@ -195,7 +195,8 @@ def dataset_show(dataloader, batch_size=6, show_masks=False, row_limit=10):
         for idx in np.arange(batch_size):
             ax = fig.add_subplot(1, batch_size, idx + 1, xticks=[], yticks=[])
             show_image(images[idx])
-            ax.set_title("{}".format(fname[idx] if len(fname[idx]) < 15 else fname[idx][0:10] + "..."))
+            #ax.set_title("{}".format(fname[idx] if len(fname[idx]) < 15 else fname[idx][0:10] + "..."))
+            ax.set_title("{}".format(fname[idx]))
 
         if show_masks:
             # show 1 line of 'batch_size' masks
@@ -203,6 +204,7 @@ def dataset_show(dataloader, batch_size=6, show_masks=False, row_limit=10):
             for idx in np.arange(batch_size):
                 ax = fig.add_subplot(1, batch_size, idx + 1, xticks=[], yticks=[])
                 show_image(masks[idx])
+                ax.set_title("{}".format(fname[idx]))
 
         cont_rows = cont_rows + 1
         if cont_rows >= row_limit:

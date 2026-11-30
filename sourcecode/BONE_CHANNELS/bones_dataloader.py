@@ -195,8 +195,13 @@ def create_dataloader(tile_size="640x640",
         image_datasets['valid'].samples = valid_dataset_samples
 
     dataloaders = {
-        x: torch.utils.data.DataLoader(image_datasets[x], batch_size=batch_size, shuffle=shuffle, num_workers=0) for x
-        in ['train', 'valid', 'test']}
+        'train': torch.utils.data.DataLoader(image_datasets['train'], batch_size=batch_size, shuffle=True, num_workers=0, pin_memory=True),
+        'valid': torch.utils.data.DataLoader(image_datasets['valid'], batch_size=batch_size, shuffle=False, num_workers=0, pin_memory=True),
+        'test' : torch.utils.data.DataLoader(image_datasets['test'],  batch_size=batch_size, shuffle=False, num_workers=0, pin_memory=True),
+    }
+    #dataloaders = {
+    #    x: torch.utils.data.DataLoader(image_datasets[x], batch_size=batch_size, shuffle=shuffle, num_workers=0) for x
+    #    in ['train', 'valid', 'test']}
 
     dataset_sizes = {x: len(image_datasets[x]) for x in ['train', 'valid', 'test']}
 

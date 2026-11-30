@@ -11,7 +11,7 @@ current_path = os.path.abspath('.')
 root_path = os.path.dirname(os.path.dirname(current_path))
 sys.path.append(root_path)
 
-from sourcecode.BONE_CHANNELS.bones_dataloader_512x512 import *
+from sourcecode.MANDIBULA.bones_dataloader_512x512 import *
 from sourcecode.unet_model import *
 
 
@@ -25,7 +25,7 @@ def train_model_with_validation(dataloaders,
                                 output_dir="../../models",
                                 augmentation_strategy="random",
                                 augmentation_operations=[None],
-                                result_file_csv="../../datasets/BONE_CHANNELS_reduced_size/training/bones_training_accuracy_loss.csv"):
+                                result_file_csv="../../datasets/MANDIBULA_reduced_size/training/bones_training_accuracy_loss.csv"):
 
     # Checking for GPU availability
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu") if use_cuda else "cpu"
@@ -149,7 +149,7 @@ def save_model(model_dir, model, patch_size, epoch, imgs, batch_size, augmentati
     """
     Save the trained model
     """
-    filename = 'BONE_CHANNELS_reduced_size__Size-{}x{}_Epoch-{}_Images-{}_Batch-{}__{}_all.pth'.format(patch_size[0], patch_size[1], epoch, imgs, batch_size, augmentation_strategy)
+    filename = 'MANDIBULA_reduced_size__Size-{}x{}_Epoch-{}_Images-{}_Batch-{}__{}_all.pth'.format(patch_size[0], patch_size[1], epoch, imgs, batch_size, augmentation_strategy)
     logger.info("Saving the model: '{}'".format(filename))
 
     filepath = os.path.join(model_dir, filename) if model_dir is not None else filename
@@ -157,7 +157,7 @@ def save_model(model_dir, model, patch_size, epoch, imgs, batch_size, augmentati
         torch.save({
             'epoch': epoch,
             'batch_size': batch_size,
-            'dataset': 'BONE_CHANNELSDataset',
+            'dataset': 'MANDIBULADataset',
             'model_in_channels': model.model_input_channels(),
             'model_out_channels': model.model_output_channels(),
             'model_up_mode': model.model_up_mode(),
@@ -173,7 +173,7 @@ def save_model(model_dir, model, patch_size, epoch, imgs, batch_size, augmentati
 
 if __name__ == '__main__':
 
-    dataset_dir = "../../datasets/BONE_CHANNELS_reduced_size"
+    dataset_dir = "../../datasets/MANDIBULA_reduced_size"
     model_dir = "../../models"
     
     augmentation_strategy = "random" # "no_augmentation", "color_augmentation", "inpainting_augmentation", "standard", "random"
@@ -196,7 +196,7 @@ if __name__ == '__main__':
                                     validation_split=0.0)
 
     # loads our u-net based model to continue previous training
-    trained_model_version = "BONE_CHANNELS_reduced_size__Size-reduced_size_Epoch-001_Images-100_Batch-1__no_augmentation"
+    trained_model_version = "MANDIBULA_reduced_size__Size-reduced_size_Epoch-001_Images-100_Batch-1__no_augmentation"
     trained_model_path = "{}/{}.pth".format(model_dir, trained_model_version)
     model = load_checkpoint(file_path=trained_model_path, img_input_size=patch_size, use_cuda=True)
 
@@ -204,7 +204,7 @@ if __name__ == '__main__':
     # model = None
 
     # train the model
-    result_file_csv = "../../datasets/BONE_CHANNELS_reduced_size/training/bones_training_accuracy_loss_all.csv"
+    result_file_csv = "../../datasets/MANDIBULA_reduced_size/training/bones_training_accuracy_loss_all.csv"
     train_model_with_validation(dataloaders=dataloaders,
                                 model=model,
                                 n_epochs=400,

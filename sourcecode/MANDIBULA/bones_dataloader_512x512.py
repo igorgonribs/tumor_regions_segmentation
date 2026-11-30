@@ -5,7 +5,7 @@ current_path = os.path.abspath('.')
 root_path = os.path.dirname(os.path.dirname(current_path))
 sys.path.append(root_path)
 
-from sourcecode.BONE_CHANNELS.bones_dataloader import BONE_CHANNELSDataset
+from sourcecode.MANDIBULA.bones_dataloader import MANDIBULADataset
 from sourcecode.dataloader_utils import *
 
 from torch.utils.data import Dataset
@@ -14,10 +14,10 @@ from sklearn.model_selection import train_test_split
 import os.path
 
 
-class BONE_CHANNELS_Dataset512x512(BONE_CHANNELSDataset):
+class MANDIBULA_Dataset512x512(MANDIBULADataset):
 
     def __init__(self,
-                 img_dir="../../datasets/BONE_CHANNELS_reduced_size",
+                 img_dir="../../datasets/MANDIBULA_reduced_size",
                  img_input_size=(512, 512),
                  img_output_size=(512, 512),
                  dataset_type="training",
@@ -154,7 +154,7 @@ def create_dataloader(tile_size="512x512",
                       shuffle=False,
                       img_input_size=(512, 512),
                       img_output_size=(512, 512),
-                      dataset_dir="../../datasets/BONE_CHANNELS_reduced_size",
+                      dataset_dir="../../datasets/MANDIBULA_reduced_size",
                       color_model="LAB",
                       augmentation=None,
                       augmentation_strategy="random",
@@ -165,7 +165,7 @@ def create_dataloader(tile_size="512x512",
         augmentation = [None, "horizontal_flip", "vertical_flip", "rotation", "transpose", "elastic_transformation",
                         "grid_distortion", "optical_distortion", "color_transfer", "inpainting"]
 
-    image_datasets = {x: BONE_CHANNELS_Dataset512x512(img_dir=dataset_dir,
+    image_datasets = {x: MANDIBULA_Dataset512x512(img_dir=dataset_dir,
                                             img_input_size=img_input_size, img_output_size=img_output_size,
                                             dataset_type='testing' if x == 'test' else 'training',
                                             augmentation=augmentation,

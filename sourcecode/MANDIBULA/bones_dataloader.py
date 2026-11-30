@@ -13,17 +13,18 @@ from sklearn.model_selection import train_test_split
 import os.path
 
 
-class BONE_CHANNELSDataset(Dataset):
+class JAWDataset(Dataset):
 
     def __init__(self,
-                 img_dir="../../datasets/MANDIBULA",
+                 img_dir="../../datasets/JAW",
                  img_input_size=(640, 640),
                  img_output_size=(640, 640),
                  dataset_type="training",
                  augmentation=None,
                  augmentation_strategy="random",
                  color_model="LAB",
-                 start_epoch=1):
+                 start_epoch=1,
+                 limit_images=-1):
         self.img_dir = img_dir
         self.img_input_size = img_input_size
         self.img_output_size = img_output_size
@@ -31,7 +32,7 @@ class BONE_CHANNELSDataset(Dataset):
         self.augmentation = augmentation
         self.augmentation_strategy = augmentation_strategy
         self.color_model = color_model
-        self.samples = load_dataset(img_dir, img_input_size, dataset_type)
+        self.samples = load_dataset(img_dir, img_input_size, dataset_type, limit_images)
         self.used_images = set()
         self.epoch = start_epoch
 
@@ -119,7 +120,7 @@ class BONE_CHANNELSDataset(Dataset):
         return x, y, fname, image.size
 
 
-def load_dataset(img_dir, img_input_size, dataset_type):
+def load_dataset(img_dir, img_input_size, dataset_type, limit_images=-1):
 
     #first_train = ""
     #with open("application.log", 'r') as file:
@@ -135,11 +136,16 @@ def load_dataset(img_dir, img_input_size, dataset_type):
         for cls in sorted([cls for cls in d if cls in classes]):
 
             class_root_dir = "{}/{}/patch/{}x{}".format(dataset_root_dir, cls, img_input_size[0], img_input_size[1])
-
+            print(class_root_dir)
+            os.listdir(class_root_dir)
             for _, img_dir, _ in sorted(os.walk(class_root_dir)):
 
                 for img_number in sorted(img_n for img_n in img_dir):
 
+                    ## Skipping Ir images for now to test with reduced dataset
+                    #if img_number.startswith("Ir"):
+                    #    continue
+                    
                     for patch_type in ["01-roi", "02-non_roi"]:
 
                         original_dir = "{}/{}/{}/01-original".format(class_root_dir, img_number, patch_type)
@@ -154,6 +160,9 @@ def load_dataset(img_dir, img_input_size, dataset_type):
                                 if is_valid_file(path_img):
                                     item = (path_img, path_mask, fname)
                                     images.append(item)
+
+                                    if limit_images > 0 and len(images) >= limit_images:
+                                        return images
     #first_train = ""
     return images
 
@@ -163,24 +172,25 @@ def create_dataloader(tile_size="640x640",
                       shuffle=False,
                       img_input_size=(640, 640),
                       img_output_size=(640, 640),
-                      dataset_dir="../../datasets/BONE_CHANNELS",
+                      dataset_dir="../../datasets/JAW",
                       color_model="LAB",
                       augmentation=None,
                       augmentation_strategy="random",
                       start_epoch=1,
-                      validation_split=0.0):
+                      validation_split=0.0,
+                      limit_images=-1):
 
     if augmentation is None:
         augmentation = [None, "horizontal_flip", "vertical_flip", "rotation", "transpose", "elastic_transformation",
                         "grid_distortion", "optical_distortion", "color_transfer", "inpainting"]
-
-    image_datasets = {x: BONE_CHANNELSDataset(img_dir=dataset_dir,
+    image_datasets = {x: JAWDataset(img_dir=dataset_dir,
                                      img_input_size=img_input_size, img_output_size=img_output_size,
                                      dataset_type='testing' if x == 'test' else 'training',
                                      augmentation=augmentation,
                                      augmentation_strategy='no_augmentation' if x != 'train' else augmentation_strategy,
                                      color_model=color_model,
-                                     start_epoch=start_epoch) for x in ['train', 'valid', 'test']}
+                                     start_epoch=start_epoch,
+                                     limit_images=limit_images) for x in ['train', 'valid', 'test']}
     if validation_split > 0:
 
         train_dataset_index, valid_dataset_index = train_test_split(range(len(image_datasets['train'])),
